@@ -65,6 +65,11 @@ create policy "Admins read page_views" on public.page_views
   for select to authenticated
   using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
 
+-- Newer Supabase projects don't expose new tables automatically: grant access explicitly.
+-- (Only admins can actually read rows, because of the policies above.)
+grant select on public.site_sessions, public.page_views to authenticated;
+grant select, insert, update, delete on public.site_sessions, public.page_views to service_role;
+
 -- Optional clean-up: keep 180 days of history. Run this line by hand whenever you like:
 --   delete from public.site_sessions where last_seen < now() - interval '180 days';
 
