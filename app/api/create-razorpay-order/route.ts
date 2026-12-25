@@ -4,10 +4,18 @@ import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { COD_ADVANCE_AMOUNT } from "@/lib/legal-info";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID as string,
-  key_secret: process.env.RAZORPAY_KEY_SECRET as string,
-});
+// Created on first use (not when the file loads), so the site can still be built
+// where the Razorpay keys aren't set, e.g. Vercel preview deployments.
+let razorpayClient: Razorpay | null = null;
+function getRazorpay() {
+  if (!razorpayClient) {
+    razorpayClient = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID as string,
+      key_secret: process.env.RAZORPAY_KEY_SECRET as string,
+    });
+  }
+  return razorpayClient;
+}
 
 type CheckoutItem = {
   id: string;
@@ -98,7 +106,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid amount." }, { status: 400 });
     }
 
-    const order = await razorpay.orders.create({
+    const order = await getRazorpay().orders.create({
       amount: Math.round(amountToCharge * 100),
       currency: "INR",
       receipt: "rcpt_" + Date.now(),
