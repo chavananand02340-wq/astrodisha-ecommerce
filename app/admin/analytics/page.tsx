@@ -154,10 +154,10 @@ function Analytics() {
 
       const err = sRes.error || vRes.error;
       if (err) {
-        if (/site_sessions|page_views|does not exist|schema cache/i.test(err.message || "")) {
+        // keep the real error so the setup card can show it
+        setErrorMsg(err.message || "Unknown error");
+        if (/site_sessions|page_views|does not exist|schema cache|permission denied/i.test(err.message || "")) {
           setMissingTables(true);
-        } else {
-          setErrorMsg(err.message);
         }
         setLoading(false);
         return;
@@ -285,7 +285,7 @@ function Analytics() {
       </div>
 
       {missingTables ? (
-        <SetupCard />
+        <SetupCard error={errorMsg} />
       ) : errorMsg ? (
         <p className="mt-8 rounded-2xl border border-[#E7DDCF] bg-white p-5 text-[14px] text-[#b4664a]">
           Could not load analytics: {errorMsg}
@@ -550,15 +550,25 @@ function Bar({ label, value, suffix, raw = false }: { label: string; value: numb
   );
 }
 
-function SetupCard() {
+function SetupCard({ error }: { error?: string }) {
   return (
     <div className="mt-8 rounded-[24px] border border-[#c6a15b] bg-[#fbf3df] p-6">
       <h2 className="astro-serif text-[26px] text-[#241046]">One-time setup needed</h2>
       <p className="mt-2 text-[14px] leading-6 text-[#4a4453]">
         Run the analytics SQL once in Supabase → <strong>SQL Editor</strong> → New query → paste → Run. The SQL is in the
         project at <code className="rounded bg-white px-1.5 py-0.5">supabase/migrations/20261225_visitor_analytics.sql</code>.
-        Tracking starts immediately after that.
+        Tracking starts immediately after that. If you already ran it and still see this, also run:
       </p>
+      <pre className="mt-3 overflow-x-auto rounded-xl bg-white p-3 text-[12px] leading-5 text-[#241046]">
+{`grant select on public.site_sessions, public.page_views to authenticated;
+grant select, insert, update, delete on public.site_sessions, public.page_views to service_role;
+notify pgrst, 'reload schema';`}
+      </pre>
+      {error && (
+        <p className="mt-3 text-[12px] text-[#b4664a]">
+          Error from Supabase: <code>{error}</code>
+        </p>
+      )}
     </div>
   );
 }
