@@ -1,7 +1,12 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Created on first use so the site can be built without the key (e.g. preview deployments)
+let resendClient: Resend | null = null;
+function getResend() {
+  if (!resendClient) resendClient = new Resend(process.env.RESEND_API_KEY);
+  return resendClient;
+}
 
 type OrderItem = {
   name: string;
@@ -114,7 +119,7 @@ export async function POST(request: Request) {
     `;
 
     if (customerEmail) {
-      await resend.emails.send({
+      await getResend().emails.send({
         from: "ASTRODISHA <onboarding@resend.dev>",
         to: customerEmail,
         subject: `Order Confirmed — ${orderId}`,
@@ -122,7 +127,7 @@ export async function POST(request: Request) {
       });
     }
 
-    await resend.emails.send({
+    await getResend().emails.send({
       from: "ASTRODISHA <onboarding@resend.dev>",
       to: process.env.ADMIN_NOTIFICATION_EMAIL as string,
       subject: `New Order Received — ${orderId}`,

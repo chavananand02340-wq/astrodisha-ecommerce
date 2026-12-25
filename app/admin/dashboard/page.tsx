@@ -52,6 +52,7 @@ function DashboardContent() {
   }, []);
 
   const sections = [
+    { title: "Analytics", description: "Visitors, scroll depth and carts left behind", href: "/admin/analytics", icon: "chart" },
     { title: "Products", description: "Add, edit, manage stock and images", href: "/admin/products", icon: "gem" },
     { title: "Orders & Clients", description: "View orders, update status, customer details", href: "/admin/orders", icon: "box" },
     { title: "Categories", description: "Collections, banners and homepage photos", href: "/admin/categories", icon: "folder" },
@@ -129,6 +130,7 @@ function DashboardContent() {
 }
 
 const DASH_ICONS: Record<string, React.ReactNode> = {
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   gem: (
     <>
       <path d="M6.5 4h11L21 9l-9 11L3 9l3.5-5z" />
