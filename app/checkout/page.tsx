@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackCheckoutContact } from "@/lib/track";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/StoreProvider";
@@ -46,6 +47,12 @@ export default function CheckoutPage() {
   // Live price breakdown from the database — the same function that decides the Razorpay amount
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
+
+  // Save the contact details as they are typed, so the store can follow up on
+  // WhatsApp if the checkout isn't completed (admin → Analytics → Carts left behind).
+  useEffect(() => {
+    trackCheckoutContact({ name, mobile, email });
+  }, [name, mobile, email]);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const advanceAmount = COD_ADVANCE_AMOUNT;
@@ -546,6 +553,10 @@ export default function CheckoutPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 style={inputStyle}
               />
+              <p style={{ fontSize: "12px", color: "var(--astro-mauve)", margin: "-0.25rem 0 0.9rem" }}>
+                We use these details for your order, and may message you on WhatsApp if your checkout doesn&apos;t
+                complete.
+              </p>
               <textarea
                 placeholder="House / Flat No., Street / Area *"
                 value={address}

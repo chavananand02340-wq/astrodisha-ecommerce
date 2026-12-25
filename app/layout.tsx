@@ -6,6 +6,7 @@ import "./globals.css";
 import { StoreProvider } from "@/components/StoreProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import MarketingScripts from "@/components/MarketingScripts";
+import VisitorTracker from "@/components/VisitorTracker";
 
 export const metadata: Metadata = {
   title: "ASTRODISHA | Guidance • Healing • Divine Alignment",
@@ -37,7 +38,10 @@ export default function RootLayout({
       <body>
         <MarketingScripts />
         <ThemeProvider>
-          <StoreProvider>{children}</StoreProvider>
+          <StoreProvider>
+            {children}
+            <VisitorTracker />
+          </StoreProvider>
         </ThemeProvider>
       </body>
     </html>

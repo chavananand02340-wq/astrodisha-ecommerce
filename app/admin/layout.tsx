@@ -51,6 +51,11 @@ const NAV_ICONS: Record<string, React.ReactNode> = {
       <path d="M8 9.5h8M8 12.5h5" />
     </>
   ),
+  analytics: (
+    <>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </>
+  ),
   reviews: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" />,
   settings: (
     <>
@@ -88,6 +93,7 @@ function NavIcon({ name, className = "h-[18px] w-[18px]" }: { name: string; clas
 
 const ADMIN_NAV = [
   { name: "Dashboard", href: "/admin/dashboard", icon: "dashboard" },
+  { name: "Analytics", href: "/admin/analytics", icon: "analytics" },
   { name: "Products", href: "/admin/products", icon: "products" },
   { name: "Categories", href: "/admin/categories", icon: "categories" },
   { name: "Orders & Clients", href: "/admin/orders", icon: "orders" },
